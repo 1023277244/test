@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>氢链智脑 · 鲁氢经济带（精简版）</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js"></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <button class="menu-btn" id="menuToggle"><i class="fas fa-bars"></i></button>
+            <div class="logo-area">
+                <div class="team-logo">
+                    <img src="mylogo.png" alt="团队logo" style="height:40px; width:auto;">
+                    <div class="logo-text-block">
+                        <span class="logo-chinese">氢链智脑</span>
+                        <span class="logo-english">HydroChain Synapse</span>
+                    </div>
+                </div>
+                <span class="project-tag">鲁氢经济带</span>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="welcome">欢迎您，<span class="welcome-name" id="welcomeName">张三</span></div>
+            <button class="link-btn" id="logoutBtn" type="button">退出</button>
+        </div>
+    </div>
+
+    <div class="shell">
+        <div class="overlay" id="overlay" hidden></div>
+        <aside class="sidebar" id="sidebar" aria-label="主导航">
+            <div class="sidebar-group">
+                <div class="sidebar-item active" data-page="station">加氢站分布图</div>
+                <div class="sidebar-item" data-page="cost">制氢成本预测</div>
+                <div class="sidebar-item" data-page="transport">运输成本预测</div>
+                <div class="sidebar-item" data-page="demand">氢能需求预测</div>
+                <div class="sidebar-item" data-page="site-selection">智能选址决策系统</div>
+                <div class="sidebar-item" data-page="logistics">智慧物流调度系统</div>
+            </div>
+        </aside>
+
+        <main class="pages" id="pages" aria-label="内容区">
+        <div id="dashboard" class="page">
+            <section class="overview" aria-label="平台功能概览">
+                <div class="overview-row">
+                    <button class="overview-link" type="button" data-page="station">加氢站分布图</button>
+                    <div class="overview-connector" aria-hidden="true"></div>
+                </div>
+
+                <div class="overview-row">
+                    <button class="overview-link" type="button" data-page="cost">制氢成本预测</button>
+                    <div class="overview-connector" aria-hidden="true"></div>
+                </div>
+
+                <div class="overview-row">
+                    <button class="overview-link" type="button" data-page="transport">运输成本预测</button>
+                    <div class="overview-connector" aria-hidden="true"></div>
+                </div>
+
+                <div class="overview-row">
+                    <button class="overview-link" type="button" data-page="demand">氢能需求预测</button>
+                    <div class="overview-connector" aria-hidden="true"></div>
+                </div>
+
+                <div class="overview-row">
+                    <button class="overview-link" type="button" data-page="site-selection">智能选址决策系统</button>
+                    <div class="overview-connector" aria-hidden="true"></div>
+                </div>
+
+                <div class="overview-row">
+                    <button class="overview-link" type="button" data-page="logistics">智慧物流调度系统</button>
+                    <div class="overview-connector" aria-hidden="true"></div>
+                </div>
+            </section>
+        </div>
+
+        <div id="source" class="page">
+            <div class="filter-bar">
+                <div class="filter-item"><i class="fas fa-industry"></i> 生产类型 <select><option>全部类型</option><option>电解制氢</option></select></div>
+                <div class="filter-item"><i class="fas fa-weight-hanging"></i> 产能范围 <input value="500-1000kg/日"></div>
+                <div class="filter-item"><i class="fas fa-circle"></i> 运营状态 <select><option>运营中</option></select></div>
+                <button class="btn-sm">应用筛选</button>
+            </div>
+            <div class="card" style="padding: 16px;">
+                <div class="card-title"><i class="fas fa-map"></i> 氢源分布地图（济南/青岛/淄博/德州/潍坊等）</div>
+                <div id="sourceMap" class="map-container"></div>
+            </div>
+            <div class="card site-list">
+                <div class="card-title"><i class="fas fa-list-ul"></i> 氢源站点列表</div>
+                <div class="list-item"><span><span class="site-name">济南氢源站</span> 电解制氢 500kg/日 运营中</span> <a href="#" class="detail-link">详情</a></div>
+                <div class="list-item"><span><span class="site-name">青岛炼化副产氢站</span> 工业副产氢 1200kg/日 运营中</span> <a href="#" class="detail-link">详情</a></div>
+                <div class="list-item"><span><span class="site-name">淄博绿色能源港</span> 电解制氢 800kg/日 调试中</span> <a href="#" class="detail-link">详情</a></div>
+                <div class="list-item"><span><span class="site-name">德州氢能产业园</span> 副产氢 600kg/日 规划中</span> <a href="#" class="detail-link">详情</a></div>
+                <div class="list-item"><span><span class="site-name">潍坊滨海制氢站</span> 电解制氢 700kg/日 运营中</span> <a href="#" class="detail-link">详情</a></div>
+            </div>
+        </div>
+
+        <div id="station" class="page active-page">
+            <div class="card module-intro">
+                <div class="card-title">加氢站分布图</div>
+            </div>
+            <div class="grid-2col">
+                <div class="card">
+                    <div class="card-title">加氢站地图</div>
+                    <div class="station-toolbar" aria-label="范围与下钻">
+                        <div class="station-crumbs" aria-label="当前位置">
+                            <button class="crumb-btn" type="button" id="stationCrumbNational">全国</button>
+                            <span class="crumb-sep" aria-hidden="true">/</span>
+                            <span class="crumb-current" id="stationCrumbCurrent">全国</span>
+                        </div>
+                        <div class="station-toolbar-right">
+                            <span class="station-hint" id="stationHint"></span>
+                            <button class="btn-sm" type="button" id="stationRefreshBtn">刷新数据</button>
+                            <button class="btn-sm" type="button" id="stationBackBtn" disabled>返回全国</button>
+                        </div>
+                    </div>
+                    <div id="stationMap" class="map-container" style="height:300px;"></div>
+                    <div class="station-list" aria-label="站点列表">
+                        <div class="station-list-title">站点列表</div>
+                        <div class="station-list-body" id="stationList"></div>
+                    </div>
+                </div>
+                <div class="card" id="stationStatsCard">
+                    <div class="card-title">范围概览</div>
+                    <div class="station-kpis">
+                        <div class="station-kpi">
+                            <div class="station-kpi-label">当前范围</div>
+                            <div class="station-kpi-value" id="stationScope">全国</div>
+                        </div>
+                        <div class="station-kpi">
+                            <div class="station-kpi-label">站点数量</div>
+                            <div class="station-kpi-value" id="stationCount">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cost" class="page">
+            <div class="card module-intro">
+                <div class="card-title">制氢成本预测</div>
+            </div>
+
+            <div class="cost-toolbar" aria-label="成本预测操作栏">
+                <div class="cost-toolbar-left">
+                    <input id="costFile" class="sr-only" type="file" accept=".csv,.json,application/json,text/csv" />
+                    <button class="btn-sm" type="button" id="costImportBtn"><i class="fas fa-file-import"></i> 导入数据</button>
+                    <button class="btn-sm" type="button" id="costLoadDemoBtn">载入示例</button>
+                    <button class="btn-sm" type="button" id="costClearBtn">清空</button>
+                </div>
+                <div class="cost-toolbar-right">
+                    <span class="cost-status muted" id="costStatus">未导入数据</span>
+                </div>
+            </div>
+
+            <div class="grid-2col cost-grid">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-database"></i> 导入数据</div>
+
+                    <div class="cost-textarea-wrap">
+                        <textarea id="costDataText" class="cost-textarea" rows="10" spellcheck="false" placeholder=""></textarea>
+                    </div>
+
+                    <div class="cost-msg" id="costDataMsg" hidden></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-microscope"></i> 模型分析与参数选择</div>
+
+                    <div class="cost-form" aria-label="参数面板">
+                        <div class="cost-field">
+                            <div class="cost-label">系数 a1（对应 X1）</div>
+                            <input id="costA1" class="cost-input" value="10.6844" inputmode="decimal" />
+                        </div>
+                        <div class="cost-field">
+                            <div class="cost-label">系数 a2（对应 X2）</div>
+                            <input id="costA2" class="cost-input" value="7.1607" inputmode="decimal" />
+                        </div>
+                        <div class="cost-field">
+                            <div class="cost-label">系数 a3（对应 X3）</div>
+                            <input id="costA3" class="cost-input" value="1.4880" inputmode="decimal" />
+                        </div>
+                        <div class="cost-field">
+                            <div class="cost-label">截距 b</div>
+                            <input id="costB" class="cost-input" value="17.4863" inputmode="decimal" />
+                        </div>
+
+                        <div class="cost-field">
+                            <div class="cost-label">等比放缩系数</div>
+                            <input id="costScale" class="cost-input" value="1" inputmode="decimal" />
+                        </div>
+                        <div class="cost-field">
+                            <div class="cost-label">年度调整（%）</div>
+                            <input id="costAdjust" class="cost-input" value="-3.6" inputmode="decimal" />
+                        </div>
+                        <div class="cost-field">
+                            <div class="cost-label">预测年度</div>
+                            <select id="costYear" class="cost-select">
+                                <option value="2025" selected>2025</option>
+                                <option value="2026">2026</option>
+                            </select>
+                        </div>
+                        <div class="cost-field">
+                            <div class="cost-label">输出单位</div>
+                            <select id="costUnit" class="cost-select">
+                                <option value="元/kg" selected>元/kg</option>
+                                <option value="CNY/kg">CNY/kg</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cost-actions">
+                        <button class="btn-sm cost-primary" type="button" id="costRunBtn"><i class="fas fa-play"></i> 生成预测</button>
+                    </div>
+
+                    <div class="cost-equation" aria-label="当前模型表达式">
+                        <div class="cost-equation-title">当前模型</div>
+                        <div class="cost-equation-math" id="costEquationText">Y = a1·X1 + a2·X2 + a3·X3 + b</div>
+                    </div>
+
+                    <div class="cost-subcard">
+                        <div class="cost-subcard-title">系数敏感性（绝对值）</div>
+                        <div class="chart-container cost-chart-sm"><canvas id="costCoefChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cost-kpis" aria-label="结果概览">
+                <div class="card cost-kpi">
+                    <div class="cost-kpi-label">样本数量</div>
+                    <div class="cost-kpi-value" id="costKpiCount">-</div>
+                </div>
+                <div class="card cost-kpi">
+                    <div class="cost-kpi-label">平均预测成本</div>
+                    <div class="cost-kpi-value" id="costKpiAvg">-</div>
+                </div>
+                <div class="card cost-kpi">
+                    <div class="cost-kpi-label">区间（最低 / 最高）</div>
+                    <div class="cost-kpi-value" id="costKpiRange">-</div>
+                </div>
+            </div>
+
+            <div class="grid-2col cost-grid">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-column"></i> 图表绘制</div>
+                    <div class="chart-container cost-chart-lg"><canvas id="costCityChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-table"></i> 结果输出</div>
+                    <div class="cost-table-actions">
+                        <button class="btn-sm" type="button" id="costCopyBtn">复制 CSV</button>
+                    </div>
+                    <div class="cost-table-wrap" aria-label="预测结果表格">
+                        <table class="cost-table">
+                            <thead>
+                                <tr>
+                                    <th>city</th>
+                                    <th>X1</th>
+                                    <th>X2</th>
+                                    <th>X3</th>
+                                    <th>Y</th>
+                                    <th>cost</th>
+                                </tr>
+                            </thead>
+                            <tbody id="costTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="demand" class="page">
+            <div class="card module-intro">
+                <div class="card-title">氢能需求预测</div>
+            </div>
+
+            <div class="dm-toolbar" role="toolbar" aria-label="氢能需求预测工具条">
+                <div class="dm-toolbar-left">
+                    <input id="dmFile" class="sr-only" type="file" accept=".csv,.json,text/csv,application/json" />
+                    <button class="btn-sm" type="button" id="dmImportBtn"><i class="fas fa-file-arrow-up"></i> 导入文件</button>
+                    <button class="btn-sm" type="button" id="dmLoadDemoBtn"><i class="fas fa-wand-magic-sparkles"></i> 载入示例</button>
+                    <button class="btn-sm" type="button" id="dmClearBtn"><i class="fas fa-eraser"></i> 清空</button>
+                </div>
+                <div class="dm-toolbar-right">
+                    <span class="muted dm-status" id="dmStatus">未导入数据</span>
+                </div>
+            </div>
+
+            <div class="grid-2col dm-grid">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-file-import"></i> 导入数据</div>
+                    <div class="dm-textarea-wrap">
+                        <textarea id="dmDataText" class="dm-textarea" spellcheck="false" placeholder=""></textarea>
+                    </div>
+                    <div id="dmDataMsg" class="dm-msg muted"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-sliders"></i> 模型分析与参数选择</div>
+
+                    <div class="dm-equation" aria-label="当前模型表达式">
+                        <div class="dm-equation-title">当前模型</div>
+                        <div class="dm-equation-math" id="dmEquationText">lnD = aG·lnG + aR·lnR + aL·lnL + aP·lnP + b + adj</div>
+                    </div>
+
+                    <div class="dm-form">
+                        <div class="dm-field">
+                            <div class="dm-label">输入形式</div>
+                            <select id="dmInputMode" class="dm-select">
+                                <option value="raw" selected>原始值</option>
+                                <option value="ln">已取 ln</option>
+                            </select>
+                        </div>
+                        <div class="dm-field">
+                            <div class="dm-label">输出单位</div>
+                            <select id="dmUnit" class="dm-select">
+                                <option value="kg/day" selected>kg/day</option>
+                                <option value="t/day">t/day</option>
+                            </select>
+                        </div>
+
+                        <div class="dm-field">
+                            <div class="dm-label">系数 aG（lnG）</div>
+                            <input id="dmCoefG" class="dm-input" value="12.576" inputmode="decimal" />
+                        </div>
+                        <div class="dm-field">
+                            <div class="dm-label">系数 aR（lnR）</div>
+                            <input id="dmCoefR" class="dm-input" value="-43.853" inputmode="decimal" />
+                        </div>
+                        <div class="dm-field">
+                            <div class="dm-label">系数 aL（lnL）</div>
+                            <input id="dmCoefL" class="dm-input" value="4.808" inputmode="decimal" />
+                        </div>
+                        <div class="dm-field">
+                            <div class="dm-label">系数 aP（lnP）</div>
+                            <input id="dmCoefP" class="dm-input" value="0" inputmode="decimal" />
+                        </div>
+                        <div class="dm-field">
+                            <div class="dm-label">截距 b</div>
+                            <input id="dmIntercept" class="dm-input" value="-115.418" inputmode="decimal" />
+                        </div>
+                        <div class="dm-field">
+                            <div class="dm-label">全局调整 adj（加到 lnD）</div>
+                            <input id="dmAdjust" class="dm-input" value="0" inputmode="decimal" />
+                        </div>
+
+                        <div class="dm-field">
+                            <div class="dm-label">单站日供氢（kg/day）</div>
+                            <input id="dmStationCap" class="dm-input" value="1000" inputmode="decimal" />
+                        </div>
+                        <div class="dm-field">
+                            <div class="dm-label">预测年度（用于筛选 year 列）</div>
+                            <select id="dmYear" class="dm-select">
+                                <option value="2025" selected>2025</option>
+                                <option value="2026">2026</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="dm-actions">
+                        <button class="btn-sm dm-primary" type="button" id="dmRunBtn"><i class="fas fa-play"></i> 生成预测</button>
+                    </div>
+
+                    <div class="dm-subcard">
+                        <div class="dm-subcard-title">系数敏感性（绝对值）</div>
+                        <div class="chart-container dm-chart-sm"><canvas id="dmCoefChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dm-kpis" aria-label="结果概览">
+                <div class="card dm-kpi">
+                    <div class="dm-kpi-label">城市数量</div>
+                    <div class="dm-kpi-value" id="dmKpiCount">-</div>
+                </div>
+                <div class="card dm-kpi">
+                    <div class="dm-kpi-label">总需求</div>
+                    <div class="dm-kpi-value" id="dmKpiTotal">-</div>
+                </div>
+                <div class="card dm-kpi">
+                    <div class="dm-kpi-label">需求最高城市</div>
+                    <div class="dm-kpi-value" id="dmKpiTop">-</div>
+                </div>
+            </div>
+
+            <div class="grid-2col dm-grid">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-column"></i> 图表绘制</div>
+                    <div class="chart-container dm-chart-lg"><canvas id="dmCityChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-table"></i> 结果输出</div>
+                    <div class="dm-table-actions">
+                        <button class="btn-sm" type="button" id="dmCopyBtn">复制 CSV</button>
+                    </div>
+                    <div class="dm-table-wrap" aria-label="需求预测结果表格">
+                        <table class="dm-table">
+                            <thead>
+                                <tr>
+                                    <th>city</th>
+                                    <th>year</th>
+                                    <th>G</th>
+                                    <th>R</th>
+                                    <th>L</th>
+                                    <th>P</th>
+                                    <th>lnD</th>
+                                    <th>D(kg/day)</th>
+                                    <th>stations</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dmTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="transport" class="page">
+            <div class="card module-intro">
+                <div class="card-title">运输成本预测</div>
+            </div>
+
+            <div class="tp-toolbar" role="toolbar" aria-label="运输成本预测工具条">
+                <div class="tp-toolbar-left">
+                    <input id="tpFile" class="sr-only" type="file" accept=".csv,.json,text/csv,application/json" />
+                    <button class="btn-sm" type="button" id="tpImportBtn"><i class="fas fa-file-arrow-up"></i> 导入文件</button>
+                    <button class="btn-sm" type="button" id="tpLoadDemoBtn"><i class="fas fa-wand-magic-sparkles"></i> 载入示例</button>
+                    <button class="btn-sm" type="button" id="tpClearBtn"><i class="fas fa-eraser"></i> 清空</button>
+                </div>
+                <div class="tp-toolbar-right">
+                    <span class="muted tp-status" id="tpStatus">未导入数据</span>
+                </div>
+            </div>
+
+            <div class="grid-2col tp-grid">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-file-import"></i> 导入数据</div>
+                    <div class="tp-textarea-wrap">
+                        <textarea id="tpDataText" class="tp-textarea" spellcheck="false" placeholder=""></textarea>
+                    </div>
+                    <div id="tpDataMsg" class="tp-msg muted"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-sliders"></i> 模型分析与参数选择</div>
+
+                    <div class="tp-equation" aria-label="当前模型表达式">
+                        <div class="tp-equation-title">当前模型</div>
+                        <div class="tp-equation-math" id="tpEquationText">C_method(S) = k·S + c</div>
+                    </div>
+
+                    <div class="tp-methods" aria-label="三种方式参数">
+                        <div class="tp-method">
+                            <div class="tp-method-head">
+                                <div class="tp-method-name">气氢拖车</div>
+                                <select id="tpGasPreset" class="tp-select" aria-label="气氢拖车预设">
+                                    <option value="20" selected>预设：20MPa</option>
+                                    <option value="30">预设：30MPa</option>
+                                    <option value="50">预设：50MPa</option>
+                                </select>
+                            </div>
+                            <div class="tp-form">
+                                <div class="tp-field">
+                                    <div class="tp-label">斜率 k</div>
+                                    <input id="tpGasK" class="tp-input" value="0.06" inputmode="decimal" />
+                                </div>
+                                <div class="tp-field">
+                                    <div class="tp-label">截距 c</div>
+                                    <input id="tpGasC" class="tp-input" value="5" inputmode="decimal" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tp-method">
+                            <div class="tp-method-head">
+                                <div class="tp-method-name">液氢罐车</div>
+                                <select id="tpLiqPreset" class="tp-select" aria-label="液氢罐车预设">
+                                    <option value="5" selected>预设：5TPD</option>
+                                    <option value="30">预设：30TPD</option>
+                                    <option value="100">预设：100TPD</option>
+                                </select>
+                            </div>
+                            <div class="tp-form">
+                                <div class="tp-field">
+                                    <div class="tp-label">斜率 k</div>
+                                    <input id="tpLiqK" class="tp-input" value="0.005" inputmode="decimal" />
+                                </div>
+                                <div class="tp-field">
+                                    <div class="tp-label">截距 c</div>
+                                    <input id="tpLiqC" class="tp-input" value="10" inputmode="decimal" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tp-method">
+                            <div class="tp-method-head">
+                                <div class="tp-method-name">管道输氢</div>
+                                <select id="tpPipePreset" class="tp-select" aria-label="管道输氢预设">
+                                    <option value="25" selected>预设：利用率 25%</option>
+                                    <option value="50">预设：利用率 50%</option>
+                                    <option value="75">预设：利用率 75%</option>
+                                </select>
+                            </div>
+                            <div class="tp-form">
+                                <div class="tp-field">
+                                    <div class="tp-label">斜率 k</div>
+                                    <input id="tpPipeK" class="tp-input" value="0.02" inputmode="decimal" />
+                                </div>
+                                <div class="tp-field">
+                                    <div class="tp-label">截距 c</div>
+                                    <input id="tpPipeC" class="tp-input" value="8.5" inputmode="decimal" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tp-actions">
+                        <button class="btn-sm tp-primary" type="button" id="tpRunBtn"><i class="fas fa-play"></i> 生成预测</button>
+                    </div>
+
+                    <div class="tp-subcard">
+                        <div class="tp-subcard-title">参数敏感性（斜率绝对值）</div>
+                        <div class="chart-container tp-chart-sm"><canvas id="tpSensitivityChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tp-kpis" aria-label="结果概览">
+                <div class="card tp-kpi">
+                    <div class="tp-kpi-label">线路数量</div>
+                    <div class="tp-kpi-value" id="tpKpiCount">-</div>
+                </div>
+                <div class="card tp-kpi">
+                    <div class="tp-kpi-label">平均最低单位成本</div>
+                    <div class="tp-kpi-value" id="tpKpiAvgMin">-</div>
+                </div>
+                <div class="card tp-kpi">
+                    <div class="tp-kpi-label">方案分布</div>
+                    <div class="tp-kpi-value" id="tpKpiShare">-</div>
+                </div>
+            </div>
+
+            <div class="grid-2col tp-grid">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-line"></i> 图表绘制</div>
+                    <div class="tp-charts">
+                        <div class="chart-container tp-chart-md"><canvas id="tpDistanceChart"></canvas></div>
+                        <div class="chart-container tp-chart-lg"><canvas id="tpRouteChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-table"></i> 结果输出</div>
+                    <div class="tp-table-actions">
+                        <button class="btn-sm" type="button" id="tpCopyBtn">复制 CSV</button>
+                    </div>
+                    <div class="tp-table-wrap" aria-label="运输成本预测结果表格">
+                        <table class="tp-table">
+                            <thead>
+                                <tr>
+                                    <th>from</th>
+                                    <th>to</th>
+                                    <th>distance_km</th>
+                                    <th>qty_kg</th>
+                                    <th>gas</th>
+                                    <th>liquid</th>
+                                    <th>pipeline</th>
+                                    <th>method</th>
+                                    <th>min_unit_cost</th>
+                                    <th>total_cost</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tpTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="site-selection" class="page">
+            <div class="card module-intro">
+                <div class="card-title">智能选址决策系统</div>
+            </div>
+            <div class="filter-bar">
+                <div class="filter-item"><i class="fas fa-sliders-h"></i> 优化模型 <select><option>0-1混合整数规划</option><option>遗传算法</option></select></div>
+                <div class="filter-item"><i class="fas fa-chart-line"></i> 目标函数 <select><option>最小化总成本</option><option>覆盖最大化</option></select></div>
+                <div class="filter-item"><i class="fas fa-map-marker-alt"></i> 候选点数量 <input value="50" size="4"></div>
+                <button class="btn-sm">开始优化</button>
+            </div>
+            <div class="grid-2col">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-map"></i> 推荐加氢站布局</div>
+                    <div id="selectionMap" class="map-container" style="height:240px;"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">优化结果指标</div>
+                    <div style="font-size:1.8rem; color:#0a5f70;">总成本: ￥15.2M</div>
+                    <div style="margin-top:15px;"><span class="kpi-tag">覆盖需求 92%</span> <span class="kpi-tag">新建站点 28座</span></div>
+                    <ul style="margin-top:20px;">
+                        <li>济南：4座（推荐指数 ★★★★★）</li>
+                        <li>青岛：6座（★★★★★）</li>
+                        <li>淄博：3座（★★★★☆）</li>
+                        <li>潍坊：5座（★★★★☆）</li>
+                        <li>德州：2座（★★★☆☆）</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">选址约束条件</div>
+                <div style="display: flex; gap: 30px;">
+                    <span>⚡ 电力容量 ≥500kW</span>
+                    <span>🚛 运输距离 ≤200km</span>
+                    <span>🏭 靠近氢源 ≤50km</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="logistics" class="page">
+            <div class="card module-intro">
+                <div class="card-title">智慧物流调度系统</div>
+            </div>
+            <div class="filter-bar">
+                <div class="filter-item"><i class="fas fa-calendar-alt"></i> 调度周期 <select><option>周调度</option><option>日调度</option></select></div>
+                <div class="filter-item"><i class="fas fa-truck"></i> 车队规模 <input value="45辆" size="6"></div>
+                <div class="filter-item"><i class="fas fa-flask"></i> 优化目标 <select><option>最小化运输成本</option><option>最小化碳排放</option></select></div>
+                <button class="btn-sm">生成调度方案</button>
+            </div>
+            <div class="grid-2col">
+                <div class="card">
+                    <div class="card-title">动态路径规划</div>
+                    <div id="logisticsMap" class="map-container" style="height:240px;"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">调度关键指标</div>
+                    <div style="font-size:1.8rem; color:#0a5f70;">总里程 12,450 km</div>
+                    <div>预计成本 ¥78,200</div>
+                    <div style="margin-top:15px;"><span class="kpi-tag">车辆利用率 94%</span> <span class="kpi-tag">准时率 98%</span></div>
+                    <div class="chart-container" style="height:100px; margin-top:10px;"><canvas id="logisticsChart"></canvas></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">实时调度看板</div>
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+                    <div>🚚 鲁A-001 济南→淄博</div>
+                    <div>🚚 鲁B-023 青岛→潍坊</div>
+                    <div>🚚 鲁C-056 淄博→东营</div>
+                    <div>🚚 鲁F-112 烟台→青岛</div>
+                </div>
+            </div>
+        </div>
+        <div id="import" class="page">
+            <div class="card" style="text-align:center; padding:60px;">
+                <i class="fas fa-cloud-upload-alt fa-3x" style="color:#0f7173;"></i>
+                <h3 style="color:#03556e;">拖拽或点击上传数据文件</h3>
+                <p style="color:#547c8f;">支持 .csv .xlsx (模拟界面)</p>
+                <button class="btn-sm" style="margin-top:20px;"><i class="fas fa-folder-open"></i> 选择文件</button>
+            </div>
+        </div>
+        </main>
+    </div>
+
+    <div class="note">⚛️ 氢链智脑 · 数据驱动氢能未来 | 高德中文地图</div>
+</div>
+</body>
+</html>
